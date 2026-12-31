@@ -51,7 +51,7 @@ int main(int n, char** a)
     if (!panel.find(why)) return fail(why);
     if (!touch.find()) return fail("no touch panel was found");
     keys.find(); speaker.find();
-    std::printf("Screen %d x %d, touch panel, %d MIDI inputs, %s. Pictures and sounds read in %.1f s.\n", panel.width, panel.height, (int)keys.ports.size(), speaker.any() ? "sound" : "NO sound", now() - born);
+    std::printf("Screen %d x %d%s, touch panel, %d MIDI inputs, %s. Pictures and sounds read in %.1f s.\n", panel.width, panel.height, panel.over ? " (turned round)" : "", (int)keys.ports.size(), speaker.any() ? "sound" : "NO sound", now() - born);
     if (check) return 0;
 
     struct sigaction s{};
@@ -60,6 +60,7 @@ int main(int n, char** a)
     ::alarm(30);                                             // should anything hang, the system ends this program and start.sh brings the MPC back
     if (!panel.take(why)) return fail(why);
     Mixer mix; mix.use(pack); auto app = std::make_unique<App>(pack, mix, (uint32_t)(::time(nullptr) ^ (long)(now() * 1e6)));
+    app->flip = app->byModel = panel.over;
     app->load(whole(home + "/flapperz.txt")); app->advance(0); panel.show(app->frame, app->changed, app->flip);       // the picture first, then what may take a moment
     keys.open(); keys.start(); lights.start(keys); speaker.start(mix);
     if (lights.force()) app->controls.force();

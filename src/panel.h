@@ -42,10 +42,27 @@ struct Fd
 };
 template <class T> uint64_t address(T* p) { return (uint64_t)(uintptr_t)p; }
 
+#if !defined(MPC_DEVICE_TREE)
+  #define MPC_DEVICE_TREE "/proc/device-tree"                // what the MPC says about itself; the tests have one of their own
+#endif
+// Is the panel mounted the other way round than on a Key 61? The maker's own note tells: 90 on the MPC X, X SE and XL, 270 on the others.
+// The 32-bit MPCs keep it at the top, the 64-bit ones at the panel, on one of two outputs. Four bytes, the biggest first. No note: as a Key 61.
+inline bool mountedOver(int width, int height)
+{
+    for (const char* at : { "/inmusic,panel-rotation", "/dsi@fde20000/panel@0/rotation", "/dsi@fde30000/panel@0/rotation" })
+    {
+        Fd f; unsigned char b[5];
+        if (!f.open(std::string(MPC_DEVICE_TREE) + at, O_RDONLY) || ::read(f.n, b, sizeof b) != 4 || b[0] || b[1]) continue;
+        const int v = b[2] << 8 | b[3];
+        if (v == 0 || v == 90 || v == 180 || v == 270) return width < height ? v == 90 : v == 180;
+    }
+    return false;
+}
+
 class Panel
 {
 public:
-    int width = 0, height = 0;
+    int width = 0, height = 0; bool over = false;            // over: this model needs the picture turned round
     bool find(std::string& why)                              // only asks: safe while the MPC software uses the screen
     {
         why = "no display was found";
@@ -170,7 +187,7 @@ private:
             uint32_t crtc = e == c.encoder_id ? g.crtc_id : 0;
             for (size_t i = 0; !crtc && i < crtcs.size(); ++i) if (g.possible_crtcs >> i & 1) crtc = crtcs[i];
             if (!crtc) continue;
-            con_ = id; crtc_ = crtc; mode_ = *m; width = m->hdisplay; height = m->vdisplay;
+            con_ = id; crtc_ = crtc; mode_ = *m; width = m->hdisplay; height = m->vdisplay; over = mountedOver(width, height);
             return true;
         }
         why = "the display has no way out";

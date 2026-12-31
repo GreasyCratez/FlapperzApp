@@ -2,7 +2,7 @@
 import json, os, shutil, struct, subprocess, sys, zipfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-PROJ = Path(__file__).resolve().parents[1]; SDK = Path(os.environ.get("MPC_SDK", PROJ.parents[2])); VERSION = "1.0.2"
+PROJ = Path(__file__).resolve().parents[1]; SDK = Path(os.environ.get("MPC_SDK", PROJ.parents[2])); VERSION = "1.0.3"
 ZIG = [str(SDK / ".sdk-tools/zigenv" / ("Scripts/python.exe" if os.name == "nt" else "bin/python")), "-m", "ziglang"]
 TARGETS = {"arm32": ("arm-linux-gnueabihf.2.31", "cortex_a17", 1, 40), "arm64": ("aarch64-linux-gnu.2.31", "cortex_a55", 2, 183)}      # as the SDK's plugins
 FLAGS = "-std=c++17 -O3 -Wall -Wextra -Werror -ffunction-sections -Wl,--gc-sections -Wl,-s".split()

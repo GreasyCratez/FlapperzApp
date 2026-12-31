@@ -14,7 +14,7 @@ class App
 {
 public:
     Canvas frame; std::array<std::array<bool, TilesY>, TilesX> changed{};     // the picture, and which squares of it are new
-    std::array<uint32_t, 16> lights{}; bool quit = false, saveNow = false, flip = false, simple = false;      // simple: the far world stands still, for a slow MPC
+    std::array<uint32_t, 16> lights{}; bool quit = false, saveNow = false, flip = false, byModel = false, simple = false;      // simple: the far world stands still, for a slow MPC
     Controls controls; Game game;
 
     App(const Pack& p, Mixer& m, uint32_t seed) : pack_(p), mix_(m), seed_(seed), chance_(seed ^ 0x5bd1e995u)
@@ -57,9 +57,10 @@ public:
         draw(); shineOnPads();
     }
 
+    // "picture": only when the player chose otherwise than the model needs (byModel). "turned" is from older versions: 0 meant "never touched"
     std::string save() const
     {
-        std::ostringstream o; o << "flapperz 1\nlevel " << hard_ << "\nsound " << sound_ << "\nsky " << sky_ << "\nlights " << lamps_ << "\nturned " << flip << "\n";
+        std::ostringstream o; o << "flapperz 1\nlevel " << hard_ << "\nsound " << sound_ << "\nsky " << sky_ << "\nlights " << lamps_ << (flip == byModel ? "" : flip ? "\npicture 1" : "\npicture 0") << "\n";
         for (auto& b : best_) if (b.score > 0) o << "best " << b.score << " " << b.hard << "\n";
         return o.str();
     }
@@ -71,7 +72,7 @@ public:
         while (std::getline(lines, l))
         {
             std::istringstream w(l); std::string k; long a = 0, b = 0; if (!(w >> k >> a)) continue; if (!(w >> b)) b = 1;
-            if (k == "level") hard_ = in(a, 2); else if (k == "sound") sound_ = in(a, 3); else if (k == "sky") sky_ = in(a, 3); else if (k == "lights") lamps_ = in(a, 3); else if (k == "turned") flip = a != 0;
+            if (k == "level") hard_ = in(a, 2); else if (k == "sound") sound_ = in(a, 3); else if (k == "sky") sky_ = in(a, 3); else if (k == "lights") lamps_ = in(a, 3); else if (k == "turned") flip = flip || a; else if (k == "picture") flip = a != 0;
             else if (k == "best" && a > 0) enter({ in(a, 999), in(b, 2) });
         }
         volume(); if (sky_ < 3) theme_ = sky_;

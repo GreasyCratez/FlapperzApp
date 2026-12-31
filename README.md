@@ -8,14 +8,14 @@ Any pad, any key, any button or a touch flaps. Three skies, medals at 5, 15, 30 
 Opening it closes the MPC software, and unsaved work is lost: that is how Akai's app format works. "Back to the MPC" starts it again, and so does a crash.
 Needs MPC OS 3.11 or later with Launchers on. Not for the MPC Sample.
 
-**State (1.0.2, 2026-12-29):** 1.0.0 ran on an MPC Key 61 (MPC OS 3.11.0.12); 1.0.1 (new pipe colours) and 1.0.2 were tested on a PC. 1.0.2 only changes the volume: Low, Medium and High are all much
-quieter, and it still starts on Medium. 1.0.2 itself has not run on a device. Not tried on a 64-bit MPC.
+**State (1.0.3, 2026-12-31):** tested on the MPC Key 61 (MPC OS 3.11.0.12). 1.0.3 turns the picture the right way up on the MPC X, X SE and XL;
+that part was tested on a pretend MPC only. Not tried on a 64-bit MPC.
 
 The Flapperz instrument is a separate plugin ([GreasyCratez/Flapperz](https://github.com/GreasyCratez/Flapperz)). Its scores live in MPC projects and do not come along.
 
 ## Install
 
-1. Download `Flapperz-1.0.2-MPC.zip` from the release and unzip it.
+1. Download `Flapperz-1.0.3-MPC.zip` from the release and unzip it.
 2. Copy the folder `Launchers` to the top of a USB stick or SD card, and put that in the MPC. (Is there a `Launchers` folder
    already? Put `Flapperz` in it.)
 3. On the MPC: Preferences > Enhancements > Enable Enhancements. Launchers must be on.
@@ -38,6 +38,7 @@ instrument over; the engine it mentions (`../../src`) is in the instrument's rep
 
 ## Changes
 
+- 1.0.3: the picture turns itself the right way up on the MPC X, X SE and XL. Tested on a pretend one only.
 - 1.0.2: much quieter at every Sound level.
 - 1.0.1: green pipes under every sky, with a dark inner edge.
 - 1.0.0: first version as an app.
